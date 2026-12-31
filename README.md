@@ -32,7 +32,12 @@ Las copias `.json` contienen tu progreso personal: **no las subas a GitHub**.
 | `linguo_vox_lab.html` | La app (versión de escritorio, barra lateral) |
 | `servidor.ps1` | Servidor local con PowerShell (no necesita Python) |
 | `abrir_app_sin_python.bat` | Enciende el servidor y abre la app |
+| `version.json` | Número de la última versión (para el aviso de actualización) |
 | `crear_acceso_directo.bat` + `linguo_vox.ico` | Crea el icono en el Escritorio |
+
+## Actualizaciones
+La app avisa con una barra verde cuando hay una versión nueva en GitHub (también en **Ajustes → Buscar actualización**). El botón **Actualizar ahora** descarga el `.html` nuevo y recarga la app (deja una copia `.bak`).
+Para publicar una versión: sube el `linguo_vox_lab.html` nuevo **y** `version.json` (con el número de versión nuevo) al repositorio. El repositorio debe ser público.
 
 ## Notas
 - Es para uso personal. No expongas Ollama en redes públicas o de oficina.
