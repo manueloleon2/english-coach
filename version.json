@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.31.3",
-  "notes": "Botón de búsqueda de palabras y contador de días.",
+  "version": "2026.12.31.5",
+  "notes": "El botón Terminar conversación ahora avisa y te lleva al resumen.",
   "files": ["linguo_vox_lab.html"]
 }

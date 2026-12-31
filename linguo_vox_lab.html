@@ -2629,7 +2629,14 @@ $('#micBtn').onclick = toggleMic;
 $('#fMic').onclick = ()=>freeListen(false);
 $('#fSend').onclick = ()=>{ if(freeRec){ freeRec.manualStop = true; freeRec.stop(); } freeSend($('#fInput').value); };
 $('#fCancel').onclick = ()=>{ freeCancel = true; if(llmCtrl) llmCtrl.abort(); };
-$('#fEnd').onclick = ()=>{ if(!free.chat.some(c=>c.role==='user')) return; if(confirm('¿Terminar esta conversación y guardar su resumen?')){ freeStop(); freeFinish(); } };
+$('#fEnd').onclick = ()=>{
+  if(!free.chat.some(c=>c.role==='user')){
+    const has = !!free.summary;
+    $('#fstatus').textContent = has ? 'Esta conversación nueva todavía está vacía: habla o escribe algo primero. El resumen de la conversación anterior está arriba.' : 'Todavía no has dicho nada en esta conversación. Pulsa «Hablar» o escribe algo y luego termínala.';
+    if(has) $('#fInfo').scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+  if(confirm('¿Terminar esta conversación y guardar su resumen?')){ freeStop(); freeFinish(); } };
 $('#fAuto').onchange = ev=>{ S.freeAuto = ev.target.checked; save('ec_settings', S); };
 document.addEventListener('change', ev=>{ if(ev.target.id==='fLevel'){ freeStop(); free.level = +ev.target.value; free.chat = []; free.summary = null; saveFree(); renderFree(); } });
 document.addEventListener('click', async ev=>{
@@ -2773,7 +2780,7 @@ $('#wipeBtn').onclick = ()=>{ if(confirm('¿Borrar los datos de '+LANG.name+' (b
 </script>
 
 <script id="upd-js">
-const APP_VERSION = '2026.12.31.3';
+const APP_VERSION = '2026.12.31.5';
 (function(){
   const BASE = 'https://raw.githubusercontent.com/manueloleon2/english-coach/main/';
   const REPO = 'https://github.com/manueloleon2/english-coach';
@@ -2782,6 +2789,7 @@ const APP_VERSION = '2026.12.31.3';
   const bar = document.createElement('div'); bar.id='updBar'; bar.hidden=true;
   bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:80;background:#1b7f4b;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)';
   bar.innerHTML = '<span id="updTxt" style="flex:1;min-width:200px"></span><button class="btn" id="updGo" type="button" style="font-weight:700">Actualizar ahora</button><button class="btn" id="updLater" type="button">Después</button>';
+  const stl = document.createElement('style'); stl.textContent = '#updBar[hidden]{display:none !important}'; document.head.appendChild(stl);
   document.body.appendChild(bar);
   const txt = bar.querySelector('#updTxt'), go = bar.querySelector('#updGo');
   let remote = null;
@@ -2794,7 +2802,7 @@ const APP_VERSION = '2026.12.31.3';
       if(remote && remote.version && newer(remote.version, APP_VERSION)){
         let skip = ''; try{ skip = localStorage.getItem('ec_upd_skip') || ''; }catch(_){}
         txt.textContent = '🆕 Hay una versión nueva de Linguo Vox Lab (' + remote.version + ').' + (remote.notes ? ' ' + remote.notes : '');
-        if(manual || skip !== remote.version) bar.hidden = false;
+        if(manual || skip !== remote.version){ bar.style.display = ''; bar.hidden = false; }
         if(note) note.textContent = 'Hay una versión nueva: ' + remote.version + '. Pulsa «Actualizar ahora» arriba.';
         return true;
       }
@@ -2818,7 +2826,7 @@ const APP_VERSION = '2026.12.31.3';
       txt.textContent = 'No pude actualizar solo (' + (e.message||e) + '). Descarga los archivos desde GitHub: ' + REPO;
     }
   };
-  bar.querySelector('#updLater').onclick = () => { bar.hidden = true; try{ if(remote) localStorage.setItem('ec_upd_skip', remote.version); }catch(_){} };
+  bar.querySelector('#updLater').onclick = () => { bar.hidden = true; bar.style.display = 'none'; try{ if(remote) localStorage.setItem('ec_upd_skip', remote.version); }catch(_){} };
   const st = document.getElementById('tab-settings');
   if(st){
     const d = document.createElement('div'); d.className='card'; d.style.marginTop='14px';
